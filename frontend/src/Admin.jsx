@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { admin } from "./api.js";
+import { Logo, UploadIcon, RefreshIcon } from "./icons.jsx";
 
 const TOKEN_KEY = "docs-chat-admin-token";
 
@@ -44,12 +45,12 @@ function Login({ onLogin }) {
   }
 
   return (
-    <form className="login" onSubmit={submit}>
+    <form className="login-card" onSubmit={submit}>
+      <Logo size={56} />
       <h2>Admin sign in</h2>
-      <p className="muted">Enter the admin password (ADMIN_TOKEN in the .env file).</p>
       <input type="password" value={value} onChange={(e) => setValue(e.target.value)}
-             placeholder="Admin password" autoFocus />
-      <button className="primary" disabled={busy || !value.trim()}>Sign in</button>
+             placeholder="Admin password" autoFocus aria-label="Admin password" />
+      <button className="btn primary block" disabled={busy || !value.trim()}>{busy ? "Checking..." : "Sign in"}</button>
       {error && <p className="notice error">{error}</p>}
     </form>
   );
@@ -94,7 +95,7 @@ export default function Admin() {
     if (token) run(async () => ({}), null);
   }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!token) return <div className="app admin"><Login onLogin={login} /></div>;
+  if (!token) return <div className="page admin login-page"><Login onLogin={login} /></div>;
 
   const accept = data?.allowed?.join(",") || ".pdf,.docx,.txt,.md";
 
@@ -122,62 +123,79 @@ export default function Admin() {
   }
 
   return (
-    <div className="app admin">
-      <header>
-        <h1>Document admin</h1>
-        <div className="actions">
-          <a href="/">Open chat</a>
-          <button onClick={signOut}>Sign out</button>
+    <div className="page admin">
+      <header className="topbar">
+        <div className="topbar-inner wide">
+          <div className="brand">
+            <a href="/" aria-label="Docs ChatBot home"><Logo size={36} /></a>
+            <span className="tag">Admin</span>
+          </div>
+          <div className="actions">
+            <a className="btn ghost" href="/">Open chat</a>
+            <button className="btn ghost" onClick={signOut}>Sign out</button>
+          </div>
         </div>
       </header>
 
-      <main>
-        <section className="toolbar">
-          <button className="primary" onClick={() => uploadRef.current.click()} disabled={busy}>
-            Upload documents
-          </button>
-          <button onClick={() => run(() => admin.reindex(token), "Re-scanned the documents folder.")} disabled={busy}>
-            Re-scan folder
-          </button>
-          <span className="muted">
-            {data ? `${data.documents.length} documents · ${data.total_chunks} chunks · ${data.saved_answers} saved answers` : ""}
-          </span>
+      <main className="admin-main">
+        <div className="admin-head">
+          <div>
+            <h1>Documents</h1>
+            <p className="muted">
+              {data ? `${data.documents.length} documents · ${data.total_chunks} indexed passages · ${data.saved_answers} saved answers` : "Loading..."}
+            </p>
+          </div>
+          <div className="toolbar">
+            <button className="btn ghost" onClick={() => run(() => admin.reindex(token), "Re-scanned the documents folder.")} disabled={busy}>
+              <RefreshIcon /> Re-scan folder
+            </button>
+            <button className="btn primary" onClick={() => uploadRef.current.click()} disabled={busy}>
+              <UploadIcon /> Upload documents
+            </button>
+          </div>
           <input ref={uploadRef} type="file" multiple accept={accept} hidden onChange={onUpload} />
           <input ref={replaceRef} type="file" hidden onChange={onReplace} />
-        </section>
-        <p className="muted hint">
-          PDF, DOCX, TXT or MD, up to {data?.max_upload_mb ?? 25} MB each. Every change is indexed
-          right away, and saved answers from a replaced or deleted document are removed.
+        </div>
+
+        <p className="hint">
+          PDF, DOCX, TXT or MD, up to {data?.max_upload_mb ?? 25} MB each. Changes are indexed right away, and
+          saved answers from a replaced or deleted document are removed.
         </p>
 
         {busy && <p className="notice">Working... large files can take a few seconds to index.</p>}
         {notice && <p className={`notice ${notice.error ? "error" : "ok"}`}>{notice.text}</p>}
 
-        {data && data.documents.length === 0 && <p className="empty">No documents yet. Upload some to get started.</p>}
+        {data && data.documents.length === 0 && (
+          <div className="card empty-card">No documents yet. Upload some to get started.</div>
+        )}
         {data && data.documents.length > 0 && (
-          <table className="docs">
-            <thead>
-              <tr><th>Document</th><th>Size</th><th>Updated</th><th>Status</th><th></th></tr>
-            </thead>
-            <tbody>
-              {data.documents.map((d) => (
-                <tr key={d.name}>
-                  <td className="name">{d.name}</td>
-                  <td>{formatSize(d.size)}</td>
-                  <td>{formatDate(d.modified)}</td>
-                  <td>
-                    <span className={`status ${d.status.replace(" ", "-")}`} title={d.error || ""}>
-                      {d.status === "indexed" ? `Indexed (${d.chunks})` : d.status === "failed" ? "Could not read" : "Not indexed"}
-                    </span>
-                  </td>
-                  <td className="row-actions">
-                    <button onClick={() => startReplace(d)} disabled={busy}>Replace</button>
-                    <button className="danger" onClick={() => onDelete(d)} disabled={busy}>Delete</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="card">
+            <table className="docs">
+              <thead>
+                <tr><th>Document</th><th>Size</th><th>Updated</th><th>Status</th><th aria-label="Actions"></th></tr>
+              </thead>
+              <tbody>
+                {data.documents.map((d) => (
+                  <tr key={d.name}>
+                    <td className="name">
+                      <span className="ext">{d.name.split(".").pop().toUpperCase()}</span>{d.name}
+                    </td>
+                    <td className="num">{formatSize(d.size)}</td>
+                    <td className="num">{formatDate(d.modified)}</td>
+                    <td>
+                      <span className={`status ${d.status.replace(" ", "-")}`} title={d.error || ""}>
+                        {d.status === "indexed" ? `Indexed · ${d.chunks}` : d.status === "failed" ? "Could not read" : "Not indexed"}
+                      </span>
+                    </td>
+                    <td className="row-actions">
+                      <button className="btn small" onClick={() => startReplace(d)} disabled={busy}>Replace</button>
+                      <button className="btn small danger" onClick={() => onDelete(d)} disabled={busy}>Delete</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </main>
     </div>

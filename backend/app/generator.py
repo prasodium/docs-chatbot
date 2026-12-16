@@ -2,7 +2,7 @@
 import contextlib
 from typing import Iterator
 
-from app import config, embedder, openai_client
+from app import config, embedder, openai_client, smalltalk
 from app.cache import AnswerCache, get_cache
 from app.ingest import get_collection
 from app.retriever import Chunk, retrieval_queries, retrieve
@@ -62,7 +62,12 @@ def answer_stream(question: str, history: list[dict] | None = None, force_refres
     """Yield {"type": "token", "text"} events, then one "done" event with the final answer.
     A saved answer is returned without calling the API. force_refresh skips the cache and
     replaces the saved answer."""
-    history = history or []
+    fixed = smalltalk.reply_for(question)                     # "hi", "thanks", ...: no API call
+    if fixed is not None:
+        yield {"type": "token", "text": fixed}
+        yield _done(fixed, smalltalk=True)
+        return
+    history = smalltalk.without_smalltalk(history or [])
     collection = collection if collection is not None else get_collection()
     if cache is None and config.CACHE_ENABLED:
         cache = get_cache()

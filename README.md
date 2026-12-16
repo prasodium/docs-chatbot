@@ -53,8 +53,9 @@
 ## Overview
 
 Docs ChatBot is a small chatbot that answers questions **only** from the documents you put in
-`data/docs/` (PDF, DOCX, TXT and MD). Every answer cites the passages it used as `[1]`, `[2]`,
-and you can click a citation to see the passage.
+`data/docs/` (PDF, DOCX, TXT and MD). Behind the scenes every answer cites the passages it
+used. The backend uses those citations to check the answer; the chat window shows only the
+answer text.
 
 Your documents stay on your machine. Chunking, embedding and search all run locally: the
 embedding model (`BAAI/bge-small-en-v1.5`, about 64 MB) runs inside the backend, and vectors
@@ -136,14 +137,30 @@ The easiest way is the [admin page](#admin-page): upload, replace or delete file
 browser, and indexing happens automatically.
 
 You can also work with the folder directly. Put PDF, DOCX, TXT and MD files in
-`data/docs/`. Subfolders are fine; hidden files are skipped. The three sample files about
-the made-up company "Lumenvale Labs" can be deleted once you add your own.
-The `sample-docs/` folder holds a fuller example set for the same company. It has 10 policies,
-covering HR, IT security, travel, benefits, conduct, privacy, engineering, onboarding,
-holidays and offices, in PDF, DOCX, MD and TXT. Upload them on the admin page to try the bot
-with realistic content. Then run the
-ingest command from [Daily commands](#daily-commands), or click **Re-scan folder** on the
+`data/docs/`. Subfolders are fine; hidden files are skipped. Then run the ingest command from [Daily commands](#daily-commands), or click **Re-scan folder** on the
 admin page.
+
+`data/docs/` starts with 10 example policies for "Sahyadri Softworks Pvt. Ltd.", a made-up
+Indian software company based in Pune. The same files are kept in `sample-docs/`, so you can
+restore them at any time. Delete the examples once you add your own documents.
+
+The examples follow Indian law and practice:
+- **HR handbook:** earned, casual and sick leave, maternity leave under the Maternity Benefit
+  Act, paternity leave, hybrid work, a 6-month probation, the April appraisal, and 60 or 90
+  day notice periods.
+- **Benefits:** CTC structure, PF, gratuity, mediclaim, ESOPs and flexible benefits.
+- **Travel:** a Tier 1 and Tier 2 city travel policy in INR, with GST invoices.
+- **Code of conduct:** including POSH and the Internal Committee.
+- **IT security:** including CERT-In 6-hour incident reporting.
+- **Data privacy:** under the DPDP Act.
+- **Engineering handbook:** including GST filing-window release rules.
+- **Onboarding and offboarding:** PAN and Aadhaar documents, UAN, and the full and final
+  settlement.
+- **Holiday calendar:** the Pune holidays for 2027.
+- **Office guide:** offices, transport, and monsoon red-alert days.
+
+The examples come in all four supported formats (PDF, DOCX, MD and TXT). Lunar festival
+dates in the calendar are provisional, as the document itself notes.
 
 Ingestion is incremental. Each file is fingerprinted with SHA-256: unchanged files are
 skipped, and new or changed files are indexed. Deleted files are removed from the index.
@@ -232,13 +249,20 @@ Commands for tests and validation are in [Development](#development).
 
 ## Using the chat
 
-Type a question and press **Enter** to send it; **Shift+Enter** adds a new line. The answer
-streams in with citations like `[1]`. Click a source under the answer to see the passage it
-came from: the file, the page for PDFs, and a snippet.
+Type a question and press **Enter** to send it; **Shift+Enter** adds a new line. You can also
+click one of the example questions on the welcome screen. The answer streams in as plain
+text. Citation markers, source lists and saved-answer labels are kept out of the chat window,
+though the API still returns sources for other clients.
 
-If an answer shows **"Saved answer from &lt;date&gt; · Ask again"**, it came from the cache
-without an API call. Click **Ask again** to skip the saved answer and get a fresh one from the
-API. The fresh answer replaces the saved one for everyone.
+Small talk gets an instant, fixed reply with no API call:
+- "hi", "hello", "good morning" get a greeting;
+- "how are you?" gets a friendly reply;
+- "what can you do?" or "help" explains what the bot does;
+- "thanks", "bye", "ok" and "good job" each get a short reply.
+
+A fixed reply is used only when the whole message is small talk. "Hi, what is the hotel
+limit?" is answered normally. Small-talk messages are also kept out of the conversation
+context, so a "hi" never changes how the next real question is searched or cached.
 
 Follow-ups such as "and for domestic trips?" work: the previous question is used to
 understand them, both for search and for the cache. **New chat** clears the conversation but
@@ -358,7 +382,7 @@ answer.
 
 Follow-ups are saved under "previous question + follow-up". So "and for domestic trips?" in
 one conversation won't match the same words in another. Saved answers expire after 90 days.
-They are deleted early when a document they cite changes. **Ask again** (`force_refresh`)
+They are deleted early when a document they cite changes. The API option `force_refresh`
 skips the cache and replaces the saved answer.
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
@@ -391,8 +415,8 @@ free models endpoint, cached for 5 minutes, so no tokens are billed.
 - `question`: 1 to 4000 characters. Required.
 - `history`: an optional list of `{"role": "user" or "assistant", "content": "..."}`. The
   last 4 messages are used.
-- `force_refresh`: optional, default `false`. Set it to `true` to skip the saved answer, as
-  "Ask again" does.
+- `force_refresh`: optional, default `false`. Set it to `true` to skip the saved answer and
+  replace it with a fresh one.
 
 The stream contains these events:
 
@@ -448,8 +472,8 @@ All settings live in `backend/app/config.py`. Restart the backend after changing
 
 ## Validation results
 
-`scripts/validate.py` was run against the real OpenAI API (`gpt-4.1-mini`) on the three
-sample documents (6 chunks), with a throwaway cache.
+`scripts/validate.py` was run against the real OpenAI API (`gpt-4.1-mini`) on the 10
+example documents (77 chunks), with a throwaway cache.
 
 All 9 in-scope questions were answered correctly: the expected file was cited and the key
 facts were present. All 3 out-of-scope questions were correctly refused, and the validation
@@ -457,8 +481,14 @@ gate blocked no answers. Repeating the same questions served all 9 saved answers
 cache. 5 of 6 paraphrases were served from the cache; the miss cost one API call. None of
 the 6 near-miss questions got a wrong saved answer.
 
-API answers took about 1.2 s; saved answers took about 0.02 s. All 22 API calls together
-used 17,485 input tokens and 356 output tokens.
+API answers took about 1.3 s; saved answers took about 0.01 s. All 22 API calls together
+used 25,109 input tokens and 368 output tokens.
+
+A second check asked 15 more questions about the other example documents. They covered PF,
+gratuity, mediclaim, POSH, Diwali gifts, CERT-In, data residency, the year-end freeze, Holi
+2027, notice periods, the night cab, monsoon alerts, two-wheeler mileage and joining
+documents. All 15 were answered correctly, including a refusal for "Who is the CEO?", which
+is in none of the documents.
 
 ```mermaid
 xychart-beta
@@ -481,7 +511,7 @@ pie showData
 ```
 
 An earlier run found one wrong cache hit: "maximum" was served the "minimum" answer. That
-led to the stricter filler-only word rule, and a regression test now covers it. All 58 unit
+led to the stricter filler-only word rule, and a regression test now covers it. All 96 unit
 tests pass.
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
@@ -515,8 +545,9 @@ port 8000 or 5173 is already in use, stop whatever uses it. Alternatively, chang
 **A correct-looking answer became "couldn't find".** The validation gate rejected it. Run
 `scripts/validate.py --verbose` to see why, or lower `MIN_SENTENCE_SUPPORT` slightly.
 
-**A saved answer looks outdated.** Click **Ask again**, or re-run ingest after changing the
-document; saved answers that cite it are removed.
+**A saved answer looks outdated.** Re-run ingest after changing the document, or use
+**Replace** on the admin page; saved answers that cite it are removed. To clear everything, run
+`scripts/clear_cache.py`.
 
 **The first ingest is slow.** It downloads the embedding model (about 64 MB) once. For a
 clean start, delete `data/chroma/` and `data/answer_cache.db`, then re-ingest.
@@ -534,6 +565,11 @@ cd backend && .venv/bin/python -m pytest -q
 
 - `test_chunker.py` covers chunk sizes, overlap and word boundaries.
 - `test_validator.py` covers every gate check.
+- `test_smalltalk.py` covers:
+  - the fixed replies;
+  - real questions that must not trigger them;
+  - no API call for small talk;
+  - keeping "hi" out of the next question's search and cache key.
 - `test_cache.py` covers:
   - exact and similar hits;
   - the word, number, negation and evidence guards;
@@ -541,7 +577,7 @@ cd backend && .venv/bin/python -m pytest -q
   - single-flight.
 - `test_pipeline.py` runs the whole flow:
   - an API call once, then the cache;
-  - Ask again;
+  - refreshing a saved answer (`force_refresh`);
   - refusals and blocked answers that are not saved;
   - concurrent identical questions;
   - follow-ups;

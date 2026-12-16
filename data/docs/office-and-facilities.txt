@@ -1,0 +1,67 @@
+SAHYADRI SOFTWORKS - OFFICE AND FACILITIES GUIDE
+
+Version 1.0, effective 1 January 2027. Owner: Workplace Team (workplace@sahyadrisoft.example).
+
+This guide covers the Sahyadri Softworks offices in Pune, Bengaluru and Hyderabad.
+
+OFFICE LOCATIONS AND HOURS
+
+Pune (headquarters): Sahyadri House, Hinjewadi Phase 1, Pune 411057. Open 08:00 to 21:00, Monday to Friday.
+Bengaluru: 4th Floor, Tower C, ITPL Main Road, Whitefield, Bengaluru 560066. Open 08:00 to 21:00, Monday to Friday.
+Hyderabad: 7th Floor, Cyber Towers Annexe, HITEC City, Hyderabad 500081. Open 08:00 to 20:00, Monday to Friday.
+
+The offices are closed at weekends and on public holidays. Access outside opening hours needs prior approval from the Workplace Team.
+
+ID CARDS AND ACCESS
+
+Every employee receives a photo ID card on the first day. Wear it visibly in the office and swipe it at every entry. Never lend your ID card or let unknown people follow you through the door. Report a lost ID card to the Workplace Team the same day; the first replacement is free and later replacements cost INR 500.
+
+VISITORS
+
+Register visitors in the visitor system at least 1 working day in advance. Visitors show a government photo ID at reception, receive a visitor badge and must be accompanied by their host at all times. Visitors may not enter the server room or areas marked Restricted.
+
+DESK BOOKING
+
+Most desks are shared. Book a desk in the workplace app up to 14 days in advance. On the anchor days, Tuesday and Thursday, each team has a reserved zone. Bookings not checked in by 11:30 are released. Clear your desk at the end of the day; lockers are available for personal items.
+
+MEETING ROOMS
+
+Book meeting rooms in the calendar. Book only what you need, cancel unused bookings and leave the room tidy. Rooms with video conferencing equipment are reserved for meetings with remote participants.
+
+CAFETERIA AND PANTRY
+
+Each office has a subsidised cafeteria, open 08:30 to 16:30. Lunch is free on Tuesdays and Thursdays. Tea, coffee and snacks are free in the pantry all day. Register dietary needs, such as Jain or vegan food, in the workplace app. Fridges are emptied every Friday at 16:00.
+
+PARKING AND TRANSPORT
+
+The Pune office has 60 car parking spaces and unlimited two-wheeler parking in the basement. Car parking spaces are booked one day at a time in the workplace app. Two-wheeler parking does not need booking. 10 car spaces have EV chargers. The basement parking closes at 22:00.
+
+The company runs a free shuttle between the Hinjewadi office and the Wakad and Baner bus stops every 30 minutes from 08:00 to 11:00 and from 17:00 to 20:30. Women employees who leave the office after 20:00 can book the free company cab home in the workplace app, by 17:00 on the same day. Every night cab has a security guard when the employee is the first person picked up or the last person dropped.
+
+HEALTH AND SAFETY
+
+Know your nearest emergency exit and assembly point, shown on the floor plans. Fire drills take place once every quarter. First aid kits are in every pantry, and each floor has trained first aiders, listed on the noticeboard. An ambulance can be called through the security desk at any time. Report any accident or hazard to the Workplace Team the same day.
+
+MONSOON AND HEAVY RAIN
+
+During the monsoon, if the India Meteorological Department issues a red alert for the city, the Workplace Team decides by 07:00 whether the office will be open. The decision is sent by email and SMS. On such days, employees work from home without using their work from home days.
+
+POWER AND CONNECTIVITY
+
+All offices have power backup with generators and UPS for desks and meeting rooms. Report network problems to the IT help desk at it-help@sahyadrisoft.example.
+
+LOST PROPERTY
+
+Lost items are kept at reception for 30 days. After that they are donated or disposed of securely.
+
+PRINTING AND CONFIDENTIAL WASTE
+
+Printing uses secure release: documents print only when you tap your ID card at the printer. Put any paper with Confidential or Restricted information, such as customer invoices or documents with PAN or Aadhaar numbers, in the locked shredding bins.
+
+FOCUS ROOMS AND QUIET ZONES
+
+Focus rooms can be booked for up to 2 hours at a time for calls and deep work. The quiet zone on each floor is for silent work only.
+
+CONTACT
+
+Questions about the offices go to the Workplace Team at workplace@sahyadrisoft.example. For IT problems, contact the IT help desk at it-help@sahyadrisoft.example.

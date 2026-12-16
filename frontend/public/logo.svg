@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Docs ChatBot logo">
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="#1f2937"/>
+  <path d="M36 30h40l16 16v42a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z" fill="#f9fafb"/>
+  <path d="M76 30v12a4 4 0 0 0 4 4h12z" fill="#d1d5db"/>
+  <rect x="40" y="54" width="36" height="5" rx="2.5" fill="#9ca3af"/>
+  <rect x="40" y="64" width="42" height="5" rx="2.5" fill="#9ca3af"/>
+  <rect x="40" y="74" width="28" height="5" rx="2.5" fill="#9ca3af"/>
+  <path d="M70 78h34a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H86l-10 9v-9h-6a6 6 0 0 1-6-6V84a6 6 0 0 1 6-6z" fill="#10b981"/>
+  <circle cx="78" cy="93" r="3" fill="#fff"/><circle cx="87" cy="93" r="3" fill="#fff"/><circle cx="96" cy="93" r="3" fill="#fff"/>
+</svg>

@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import { Logo, PlusIcon, SendIcon } from "./icons.jsx";
 import { getHealth, streamChat } from "./api.js";
 
 const HISTORY_SIZE = 4;
+const SUGGESTIONS = [
+  "How many days of earned leave do I get?",
+  "What is the hotel limit in a Tier 1 city?",
+  "How long is maternity leave?",
+  "When are the Diwali holidays in 2027?",
+];
 
 function healthProblem(h) {
   if (!h.api_key_set) return "No OpenAI API key. Put OPENAI_API_KEY=... in the .env file and restart the backend.";
@@ -10,25 +17,29 @@ function healthProblem(h) {
   return null;
 }
 
-function savedDate(seconds) {
-  return new Date(seconds * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+// Citations like [1] are used by the backend to check answers; users see only the text.
+function cleanAnswer(text) {
+  return text
+    .replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, "")
+    .replace(/\s+([.,;:!?])/g, "$1")
+    .replace(/[ \t]{2,}/g, " ");
 }
 
-function Sources({ sources }) {
-  const [open, setOpen] = useState(null);
-  if (!sources?.length) return null;
+function AssistantMessage({ m }) {
   return (
-    <div className="sources">
-      {sources.map((s) => (
-        <div key={s.number}>
-          <button className="source" onClick={() => setOpen(open === s.number ? null : s.number)}>
-            [{s.number}] {s.file}{s.page ? `, page ${s.page}` : ""}
-          </button>
-          {open === s.number && <p className="snippet">{s.snippet}</p>}
+    <div className="msg assistant">
+      <div className="avatar"><Logo size={28} /></div>
+      <div className="body">
+        <div className={`answer ${m.error ? "error" : ""}`}>
+          {m.pending && !m.content ? <Typing /> : m.error ? m.content : cleanAnswer(m.content)}
         </div>
-      ))}
+      </div>
     </div>
   );
+}
+
+function Typing() {
+  return <span className="typing" aria-label="Thinking"><i /><i /><i /></span>;
 }
 
 export default function App() {
@@ -47,6 +58,14 @@ export default function App() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
+
+  const inputRef = useRef(null);
+  useEffect(() => {                       // grow the input with its text, up to a limit
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 180)}px`;
+  }, [input]);
 
   function updateAt(index, change) {
     setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, ...change(m) } : m)));
@@ -74,8 +93,8 @@ export default function App() {
     }
   }
 
-  function send() {
-    const question = input.trim();
+  function send(text) {
+    const question = (text ?? input).trim();
     if (!question || busy) return;
     const history = messages
       .filter((m) => !m.error && !m.pending)
@@ -88,14 +107,6 @@ export default function App() {
     ask(question, history, index, false);
   }
 
-  // "Ask again": skip the saved answer, get a fresh one from the API (it replaces the saved one).
-  function askAgain(index) {
-    const { question, history } = messages[index];
-    if (busy) return;
-    updateAt(index, () => ({ content: "", sources: [], cached: null, error: false, pending: true }));
-    ask(question, history, index, true);
-  }
-
   function onKeyDown(e) {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
@@ -104,42 +115,60 @@ export default function App() {
   }
 
   return (
-    <div className="app">
-      <header>
-        <h1>Docs ChatBot</h1>
-        <button onClick={() => setMessages([])} disabled={busy || messages.length === 0}>New chat</button>
+    <div className="page">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <a href="/" className="brand" aria-label="Docs ChatBot home"><Logo size={36} /></a>
+          <button className="btn ghost" onClick={() => setMessages([])} disabled={busy || messages.length === 0}>
+            <PlusIcon /> New chat
+          </button>
+        </div>
       </header>
-      {banner && <div className="banner">{banner}</div>}
-      <main>
-        {messages.length === 0 && (
-          <p className="empty">Ask a question about the organization's documents.</p>
-        )}
-        {messages.map((m, i) => (
-          <div key={i} className={`row ${m.role}`}>
-            <div className={`bubble ${m.error ? "error" : ""}`}>
-              {m.pending && !m.content ? <span className="muted">Thinking...</span> : m.content}
-              {m.role === "assistant" && !m.pending && <Sources sources={m.sources} />}
-              {m.role === "assistant" && !m.pending && m.cached && (
-                <div className="saved">
-                  Saved answer from {savedDate(m.cached.created_at)}
-                  {" · "}
-                  <button className="link" onClick={() => askAgain(i)} disabled={busy}>Ask again</button>
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-        <div ref={endRef} />
+
+      <main className="chat">
+        <div className="column">
+          {banner && <div className="banner" role="alert">{banner}</div>}
+
+          {messages.length === 0 && (
+            <section className="welcome">
+              <Logo size={64} />
+              <h2>What would you like to know?</h2>
+              <div className="suggestions">
+                {SUGGESTIONS.map((q) => (
+                  <button key={q} className="suggestion" onClick={() => send(q)} disabled={busy}>{q}</button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {messages.map((m, i) => (
+            m.role === "user" ? (
+              <div key={i} className="msg user"><div className="bubble">{m.content}</div></div>
+            ) : (
+              <AssistantMessage key={i} m={m} />
+            )
+          ))}
+          <div ref={endRef} />
+        </div>
       </main>
-      <footer>
-        <textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder="Type your question. Enter sends, Shift+Enter adds a line."
-          rows={2}
-        />
-        <button className="primary" onClick={send} disabled={busy || !input.trim()}>Send</button>
+
+      <footer className="composer-wrap">
+        <div className="column">
+          <div className="composer">
+            <textarea
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder="Ask a question about your documents..."
+              rows={1}
+              aria-label="Your question"
+            />
+            <button className="send" onClick={() => send()} disabled={busy || !input.trim()} aria-label="Send">
+              <SendIcon />
+            </button>
+          </div>
+        </div>
       </footer>
     </div>
   );
