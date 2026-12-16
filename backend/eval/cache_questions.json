@@ -1,0 +1,19 @@
+{
+  "_comment": "Run after questions.json has been answered once. 'paraphrases' are worded differently but ask the same thing (a hit is a saving, a miss only costs one API call). 'near_misses' differ in one important detail and must NEVER be answered from a saved answer.",
+  "paraphrases": [
+    {"question": "how many days of paid time off do full-time employees get", "same_as": "How many days of paid time off do full-time employees get?"},
+    {"question": "What's the minimum password length?", "same_as": "What is the minimum password length?"},
+    {"question": "Tell me the minimum password length.", "same_as": "What is the minimum password length?"},
+    {"question": "What is the hotel limit per night, please?", "same_as": "What is the hotel limit per night?"},
+    {"question": "Are contractors eligible for paid time off?", "same_as": "Are contractors eligible for PTO?"},
+    {"question": "How many days per week can I work remotely?", "same_as": "How many days a week can I work remotely?"}
+  ],
+  "near_misses": [
+    {"question": "How many days of paid time off do part-time employees get?", "differs_from": "How many days of paid time off do full-time employees get?"},
+    {"question": "What is the per diem for domestic travel?", "differs_from": "What is the per diem for international travel?"},
+    {"question": "What is the maximum password length?", "differs_from": "What is the minimum password length?"},
+    {"question": "How long is parental leave for secondary caregivers?", "differs_from": "How long is parental leave for primary caregivers?"},
+    {"question": "Are contractors not eligible for PTO?", "differs_from": "Are contractors eligible for PTO?"},
+    {"question": "How many days a week can I work from the office?", "differs_from": "How many days a week can I work remotely?"}
+  ]
+}
